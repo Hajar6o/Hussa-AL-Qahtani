@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تحدي المعرفة</title>
+
+<style>
+body {
+    font-family: 'Arial';
+    background: linear-gradient(135deg,#667eea,#764ba2);
+    text-align: center;
+    direction: rtl;
+    margin: 0;
+    color: white;
+}
+.container {
+    background: rgba(255,255,255,0.95);
+    color: #333;
+    padding: 20px;
+    margin: 40px auto;
+    width: 90%;
+    max-width: 420px;
+    border-radius: 15px;
+}
+button {
+    width: 100%;
+    padding: 12px;
+    margin: 6px 0;
+    font-size: 16px;
+    border-radius: 10px;
+    border: none;
+    background: #667eea;
+    color: white;
+    cursor: pointer;
+}
+button:hover {
+    background: #5a67d8;
+}
+#timer {
+    font-weight: bold;
+    color: #e53e3e;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>🧠 تحدي المعرفة</h2>
+
+<div id="menu">
+<button onclick="startGame('science')">🔬 علوم</button>
+<button onclick="startGame('computer')">💻 حاسب</button>
+<button onclick="startGame('general')">🌍 ثقافة عامة</button>
+</div>
+
+<div id="game" style="display:none;">
+<p id="timer">⏱️ الوقت: 10</p>
+<p id="question"></p>
+<div id="answers"></div>
+<p id="result"></p>
+<p id="score">⭐ النقاط: 0</p>
+<button onclick="nextQuestion()">➡️ التالي</button>
+</div>
+
+</div>
+
+<!-- الأصوات -->
+<audio id="correctSound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_1.mp3"></audio>
+<audio id="wrongSound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_2.mp3"></audio>
+<audio id="timeSound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_3.mp3"></audio>
+
+<script>
+let score = 0;
+let currentCategory = "";
+let timer;
+let timeLeft = 10;
+
+let questions = {
+science: [
+ {q:"ما هو الكوكب الأقرب للشمس؟", a:["عطارد","الأرض","المريخ"], c:0},
+ {q:"ما هو الغاز الضروري للتنفس؟", a:["الأكسجين","الهيدروجين","النيتروجين"], c:0}
+],
+computer: [
+ {q:"ما هو عقل الحاسوب؟", a:["الرام","المعالج","اللوحة الأم"], c:1},
+ {q:"ما هو نظام التشغيل؟", a:["برنامج","جهاز","متصفح"], c:0}
+],
+general: [
+ {q:"كم عدد القارات؟", a:["5","6","7"], c:2},
+ {q:"ما عاصمة فرنسا؟", a:["روما","باريس","مدريد"], c:1}
+]
+};
+
+function startGame(cat){
+    currentCategory = cat;
+    document.getElementById("menu").style.display="none";
+    document.getElementById("game").style.display="block";
+    nextQuestion();
+}
+
+function startTimer(){
+    timeLeft = 10;
+    document.getElementById("timer").innerHTML = "⏱️ الوقت: " + timeLeft;
+    timer = setInterval(()=>{
+        timeLeft--;
+        document.getElementById("timer").innerHTML = "⏱️ الوقت: " + timeLeft;
+        if(timeLeft <= 0){
+            clearInterval(timer);
+            document.getElementById("timeSound").play();
+            document.getElementById("result").innerHTML = "⏰ انتهى الوقت!";
+        }
+    },1000);
+}
+
+function nextQuestion(){
+    clearInterval(timer);
+    startTimer();
+    document.getElementById("result").innerHTML = "";
+    let q = questions[currentCategory][Math.floor(Math.random()*questions[currentCategory].length)];
+    document.getElementById("question").innerHTML = q.q;
+    let ansDiv = document.getElementById("answers");
+    ansDiv.innerHTML = "";
+    q.a.forEach((ans, index)=>{
+        let btn = document.createElement("button");
+        btn.innerHTML = ans;
+        btn.onclick = ()=>checkAnswer(index, q.c);
+        ansDiv.appendChild(btn);
+    });
+}
+
+function checkAnswer(i, c){
+    clearInterval(timer);
+    if(i === c){
+        score++;
+        document.getElementById("correctSound").play();
+        document.getElementById("result").innerHTML = "✅ إجابة صحيحة";
+    } else {
+        document.getElementById("wrongSound").play();
+        document.getElementById("result").innerHTML = "❌ إجابة خاطئة";
+    }
+    document.getElementById("score").innerHTML = "⭐ النقاط: " + score;
+}
+</script>
+
+</body>
+</html>
